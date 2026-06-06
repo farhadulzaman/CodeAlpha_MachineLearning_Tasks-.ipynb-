@@ -1,0 +1,102 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report, roc_auc_score, accuracy_score, confusion_matrix
+
+# Graphs ki setting style
+sns.set_theme(style="whitegrid")
+plt.figure(figsize=(12, 5))
+
+# =====================================================================
+# TASK 1: CREDIT SCORING MODEL
+# =====================================================================
+print("Running Task 1: Credit Scoring Model...")
+
+np.random.seed(42)
+n_samples = 1000
+
+data = {
+    'Income': np.random.randint(20000, 150000, n_samples),
+    'Age': np.random.randint(21, 65, n_samples),
+    'Debt_Ratio': np.random.uniform(0.1, 0.8, n_samples),
+    'Payment_History_Score': np.random.randint(300, 850, n_samples),
+    'Dependents': np.random.randint(0, 5, n_samples)
+}
+
+df = pd.DataFrame(data)
+df['Creditworthy'] = np.where((df['Payment_History_Score'] > 600) & (df['Debt_Ratio'] < 0.6), 1, 0)
+
+X = df.drop('Creditworthy', axis=1)
+y = df['Creditworthy']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+model = RandomForestClassifier(random_state=42, n_estimators=100)
+model.fit(X_train_scaled, y_train)
+
+y_pred = model.predict(X_test_scaled)
+y_prob = model.predict_proba(X_test_scaled)[:, 1]
+
+print("\n--- TASK 1 RESULTS ---")
+print(f"Accuracy Score: {accuracy_score(y_test, y_pred) * 100:.2f}%")
+
+# Graph 1: Confusion Matrix for Task 1
+plt.subplot(1, 2, 1)
+cm1 = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm1, annot=True, fmt='d', cmap='Blues', cbar=False)
+plt.title('Task 1: Credit Model Confusion Matrix')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+
+# =====================================================================
+# TASK 4: DISEASE PREDICTION FROM MEDICAL DATA
+# =====================================================================
+print("\nRunning Task 4: Disease Prediction...")
+
+medical_data = {
+    'Age': np.random.randint(18, 80, n_patients:=1000),
+    'Blood_Pressure': np.random.randint(60, 140, n_patients),
+    'Cholesterol': np.random.randint(150, 300, n_patients),
+    'Blood_Sugar': np.random.randint(70, 200, n_patients),
+    'Family_History': np.random.choice(, n_patients)
+}
+
+df_medical = pd.DataFrame(medical_data)
+df_medical['Disease_Present'] = np.where((df_medical['Blood_Sugar'] > 140) | (df_medical['Cholesterol'] > 240), 1, 0)
+
+X_med = df_medical.drop('Disease_Present', axis=1)
+y_med = df_medical['Disease_Present']
+
+X_train_m, X_test_m, y_train_m, y_test_m = train_test_split(X_med, y_med, test_size=0.2, random_state=42)
+
+scaler_m = StandardScaler()
+X_train_m_scaled = scaler_m.fit_transform(X_train_m)
+X_test_m_scaled = scaler_m.transform(X_test_m)
+
+svm_model = SVC(kernel='linear', probability=True, random_state=42)
+svm_model.fit(X_train_m_scaled, y_train_m)
+
+y_pred_m = svm_model.predict(X_test_m_scaled)
+
+print("\n--- TASK 4 RESULTS ---")
+print(f"Accuracy Score: {accuracy_score(y_test_m, y_pred_m) * 100:.2f}%")
+
+# Graph 2: Confusion Matrix for Task 4
+plt.subplot(1, 2, 2)
+cm2 = confusion_matrix(y_test_m, y_pred_m)
+sns.heatmap(cm2, annot=True, fmt='d', cmap='Reds', cbar=False)
+plt.title('Task 4: Disease Model Confusion Matrix')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+
+plt.tight_layout()
+plt.show()
